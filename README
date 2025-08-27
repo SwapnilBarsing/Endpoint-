@@ -1,0 +1,42 @@
+{
+	"info": {
+		"_postman_id": "a29dcfa0-9013-41ad-9b0b-2fc8f2e00000",
+		"name": "README",
+		"schema": "https://schema.getpostman.com/json/collection/v2.0.0/collection.json",
+		"_exporter_id": "36486136",
+		"_collection_link": "https://test-team-9191.postman.co/workspace/4fd0b402-8975-4f03-9638-e23c9730a178/collection/36486136-a29dcfa0-9013-41ad-9b0b-2fc8f2e00000?action=share&source=collection_link&creator=36486136"
+	},
+	"item": [
+		{
+			"name": "https://gorest.co.in/public/v2/users",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {}
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"info\": {\r\n    \"name\": \"QA Assessment - GoRest Users (Swapnil Barsing)\",\r\n    \"_postman_id\": \"ddb831a4-398f-4be9-8821-11c89cc1b3a8\",\r\n    \"description\": \"Runnable Postman collection for QA Engineer Test Assessment (GoRest API). Includes two scenarios:\\n1) Create user and verify numeric id.\\n2) Verify first user's status is either 'active' or 'inactive'.\\n\\nSetup:\\n- Create a Postman environment with variable `base_url` = https://gorest.co.in\\n- Add variable `token` = <your personal access token> (from https://gorest.co.in/ )\\n- (Optional) `email_domain` = example.com\\n\",\r\n    \"schema\": \"https://schema.getpostman.com/json/collection/v2.1.0/collection.json\"\r\n  },\r\n  \"item\": [\r\n    {\r\n      \"name\": \"Scenario 1 - Create User and Verify Numeric ID\",\r\n      \"event\": [\r\n        {\r\n          \"listen\": \"prerequest\",\r\n          \"script\": {\r\n            \"type\": \"text/javascript\",\r\n            \"exec\": [\r\n              \"const ts = Date.now();\",\r\n              \"const dom = pm.environment.get('email_domain') || 'example.com';\",\r\n              \"const email = `swapnil.${ts}@${dom}`;\",\r\n              \"const genders = ['male','female'];\",\r\n              \"const statuses = ['active','inactive'];\",\r\n              \"const payload = {\",\r\n              \"  name: 'Swapnil Barsing QA '+ts,\",\r\n              \"  gender: genders[Math.floor(Math.random()*genders.length)],\",\r\n              \"  email: email,\",\r\n              \"  status: statuses[Math.floor(Math.random()*statuses.length)]\",\r\n              \"};\",\r\n              \"pm.variables.set('payload', JSON.stringify(payload));\"\r\n            ]\r\n          }\r\n        },\r\n        {\r\n          \"listen\": \"test\",\r\n          \"script\": {\r\n            \"type\": \"text/javascript\",\r\n            \"exec\": [\r\n              \"pm.test('Status code is 201 Created', function () {\",\r\n              \"  pm.response.to.have.status(201);\",\r\n              \"});\",\r\n              \"\",\r\n              \"const json = pm.response.json();\",\r\n              \"pm.test('Response has id, name, email, gender, status', function () {\",\r\n              \"  pm.expect(json).to.have.property('id');\",\r\n              \"  pm.expect(json).to.have.property('name');\",\r\n              \"  pm.expect(json).to.have.property('email');\",\r\n              \"  pm.expect(json).to.have.property('gender');\",\r\n              \"  pm.expect(json).to.have.property('status');\",\r\n              \"});\",\r\n              \"\",\r\n              \"pm.test('id is numeric', function () {\",\r\n              \"  pm.expect(typeof json.id === 'number').to.be.true;\",\r\n              \"});\",\r\n              \"\",\r\n              \"pm.test('Echoed fields match constraints', function () {\",\r\n              \"  const payload = JSON.parse(pm.variables.get('payload'));\",\r\n              \"  pm.expect(json.email).to.eql(payload.email);\",\r\n              \"  pm.expect(['male','female']).to.include(json.gender);\",\r\n              \"  pm.expect(['active','inactive']).to.include(json.status);\",\r\n              \"});\",\r\n              \"\",\r\n              \"// Save id for potential follow-ups\",\r\n              \"pm.environment.set('last_created_user_id', json.id);\"\r\n            ]\r\n          }\r\n        }\r\n      ],\r\n      \"request\": {\r\n        \"auth\": {\r\n          \"type\": \"bearer\",\r\n          \"bearer\": [\r\n            {\r\n              \"key\": \"token\",\r\n              \"value\": \"{{token}}\",\r\n              \"type\": \"string\"\r\n            }\r\n          ]\r\n        },\r\n        \"method\": \"POST\",\r\n        \"header\": [\r\n          {\r\n            \"key\": \"Content-Type\",\r\n            \"value\": \"application/json\"\r\n          }\r\n        ],\r\n        \"url\": {\r\n          \"raw\": \"{{base_url}}/public/v2/users\",\r\n          \"host\": [\r\n            \"{{base_url}}\"\r\n          ],\r\n          \"path\": [\r\n            \"public\",\r\n            \"v2\",\r\n            \"users\"\r\n          ]\r\n        },\r\n        \"body\": {\r\n          \"mode\": \"raw\",\r\n          \"raw\": \"{{payload}}\"\r\n        },\r\n        \"description\": \"Creates a new user. The email is randomized per run in the Pre-request Script. Verifies returned `id` is numeric and that required fields echo back.\"\r\n      }\r\n    },\r\n    {\r\n      \"name\": \"Scenario 2 - Verify First User Status is Active or Inactive\",\r\n      \"request\": {\r\n        \"auth\": {\r\n          \"type\": \"noauth\"\r\n        },\r\n        \"method\": \"GET\",\r\n        \"header\": [],\r\n        \"url\": {\r\n          \"raw\": \"{{base_url}}/public/v2/users?page=1&per_page=1\",\r\n          \"host\": [\r\n            \"{{base_url}}\"\r\n          ],\r\n          \"path\": [\r\n            \"public\",\r\n            \"v2\",\r\n            \"users\"\r\n          ],\r\n          \"query\": [\r\n            {\r\n              \"key\": \"page\",\r\n              \"value\": \"1\"\r\n            },\r\n            {\r\n              \"key\": \"per_page\",\r\n              \"value\": \"1\"\r\n            }\r\n          ]\r\n        },\r\n        \"description\": \"Fetches the first user (by current API listing) and asserts that status is either 'active' or 'inactive'.\"\r\n      },\r\n      \"event\": [\r\n        {\r\n          \"listen\": \"test\",\r\n          \"script\": {\r\n            \"type\": \"text/javascript\",\r\n            \"exec\": [\r\n              \"pm.test('Status code is 200 OK', function () {\",\r\n              \"  pm.response.to.have.status(200);\",\r\n              \"});\",\r\n              \"const data = pm.response.json();\",\r\n              \"pm.test('At least one user returned', function () {\",\r\n              \"  pm.expect(Array.isArray(data)).to.be.true;\",\r\n              \"  pm.expect(data.length).to.be.greaterThan(0);\",\r\n              \"});\",\r\n              \"const first = data[0];\",\r\n              \"pm.test('First user has valid status', function () {\",\r\n              \"  pm.expect(['active','inactive']).to.include(first.status);\",\r\n              \"});\"\r\n            ]\r\n          }\r\n        }\r\n      ]\r\n    }\r\n  ],\r\n  \"variable\": [\r\n    {\r\n      \"key\": \"base_url\",\r\n      \"value\": \"https://gorest.co.in\"\r\n    },\r\n    {\r\n      \"key\": \"token\",\r\n      \"value\": \"\"\r\n    },\r\n    {\r\n      \"key\": \"email_domain\",\r\n      \"value\": \"example.com\"\r\n    },\r\n    {\r\n      \"key\": \"payload\",\r\n      \"value\": \"{}\"\r\n    }\r\n  ]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "https://gorest.co.in/public/v2/users"
+			},
+			"response": []
+		}
+	]
+}
